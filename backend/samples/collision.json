@@ -1,0 +1,10 @@
+{
+  "experiment": "collision",
+  "parameters": {
+    "mass1": 5,
+    "mass2": 3,
+    "velocity1": 10,
+    "velocity2": -5,
+    "restitution": 1
+  }
+}

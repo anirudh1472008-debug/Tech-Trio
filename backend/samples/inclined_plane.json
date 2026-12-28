@@ -1,0 +1,10 @@
+{
+  "experiment": "inclined_plane",
+  "parameters": {
+    "mass": 5,
+    "angle": 30,
+    "frictionCoefficient": 0.2,
+    "initialVelocity": 0,
+    "gravity": 9.81
+  }
+}

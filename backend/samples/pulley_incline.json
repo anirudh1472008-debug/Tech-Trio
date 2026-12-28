@@ -1,0 +1,10 @@
+{
+  "experiment": "pulley_incline",
+  "parameters": {
+    "inclinedMass": 5,
+    "hangingMass": 3,
+    "angle": 30,
+    "frictionCoefficient": 0.2,
+    "gravity": 9.81
+  }
+}

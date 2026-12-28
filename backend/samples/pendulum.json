@@ -1,0 +1,10 @@
+{
+  "experiment": "pendulum",
+  "parameters": {
+    "mass": 2,
+    "length": 2,
+    "initialAngle": 30,
+    "gravity": 9.81,
+    "damping": 0
+  }
+}
