@@ -1,4 +1,4 @@
-"""Unit conversion, parameter normalization, merging, and schema validation."""
+"""Unit conversion, parameter normalization, merging, and contract-driven validation."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import math
 from typing import Any
 
 from .schemas import (
+    CONTRACTS,
     DEFAULT_OBJECTS,
     PARAM_UNIT_FAMILY,
     PARAMETER_SPECS,
@@ -16,22 +17,86 @@ from .schemas import (
     SceneSchema,
 )
 
-# Canonical engine parameter names plus common labels used on student sketches.
+# Index contract metadata for exact human-readable titles, labels, and units.
+_CONTRACT_BY_ID: dict[str, dict[str, Any]] = {item["id"]: item for item in CONTRACTS}
+
+# Maps lowercase/snake_case/camelCase/symbol aliases to the canonical physics-engine names.
 PARAM_ALIASES: dict[str, dict[str, str]] = {
-    experiment: {name.lower(): name for name in fields}
-    for experiment, fields in PARAMETER_SPECS.items()
+    "pulley": {
+        "mass1": "mass1", "mass_1": "mass1", "m1": "mass1", "left_mass": "mass1",
+        "mass2": "mass2", "mass_2": "mass2", "m2": "mass2", "right_mass": "mass2",
+        "gravity": "gravity", "g": "gravity", "gravity_mps2": "gravity",
+        "travel": "travel", "available_travel": "travel", "distance": "travel", "height": "travel",
+    },
+    "projectile": {
+        "initial_speed_mps": "initial_speed_mps", "initialspeed": "initial_speed_mps",
+        "initialvelocity": "initial_speed_mps", "initial_velocity": "initial_speed_mps",
+        "speed": "initial_speed_mps", "velocity": "initial_speed_mps", "v0": "initial_speed_mps", "u": "initial_speed_mps",
+        "angle_deg": "angle_deg", "angle": "angle_deg", "launch_angle": "angle_deg", "theta": "angle_deg",
+        "height": "height", "initialheight": "height", "initial_height": "height", "launch_height": "height", "h0": "height", "y0": "height",
+        "gravity": "gravity", "g": "gravity", "gravity_mps2": "gravity",
+    },
+    "free_fall": {
+        "height": "height", "drop_height": "height", "initialheight": "height", "h": "height", "h0": "height",
+        "initial_speed_mps": "initial_speed_mps", "initialvelocity": "initial_speed_mps",
+        "initial_velocity": "initial_speed_mps", "speed": "initial_speed_mps", "v0": "initial_speed_mps", "u": "initial_speed_mps",
+        "gravity": "gravity", "g": "gravity", "gravity_mps2": "gravity",
+    },
+    "inclined_plane": {
+        "mass": "mass", "m": "mass", "mass_kg": "mass",
+        "angle_deg": "angle_deg", "angle": "angle_deg", "slope_angle": "angle_deg", "incline_angle": "angle_deg", "theta": "angle_deg",
+        "friction": "friction", "frictioncoefficient": "friction", "friction_coefficient": "friction",
+        "mu": "friction", "mu_k": "friction", "mu_s": "friction",
+        "length": "length", "ramp_length": "length", "plane_length": "length", "l": "length",
+        "gravity": "gravity", "g": "gravity", "gravity_mps2": "gravity",
+    },
+    "pendulum": {
+        "length": "length", "string_length": "length", "l": "length",
+        "angle_deg": "angle_deg", "initialangle": "angle_deg", "initial_angle": "angle_deg",
+        "angle": "angle_deg", "theta": "angle_deg", "theta0": "angle_deg",
+        "mass": "mass", "m": "mass", "mass_kg": "mass",
+        "gravity": "gravity", "g": "gravity", "gravity_mps2": "gravity",
+    },
+    "spring_mass": {
+        "mass": "mass", "m": "mass", "mass_kg": "mass",
+        "spring_constant": "spring_constant", "springconstant": "spring_constant",
+        "stiffness": "spring_constant", "k": "spring_constant",
+        "displacement": "displacement", "initial_displacement": "displacement",
+        "extension": "displacement", "compression": "displacement", "x0": "displacement", "x": "displacement",
+    },
+    "collision": {
+        "mass1": "mass1", "mass_1": "mass1", "m1": "mass1",
+        "mass2": "mass2", "mass_2": "mass2", "m2": "mass2",
+        "velocity1": "velocity1", "velocity_1": "velocity1", "v1": "velocity1", "u1": "velocity1",
+        "velocity2": "velocity2", "velocity_2": "velocity2", "v2": "velocity2", "u2": "velocity2",
+        "restitution": "restitution", "e": "restitution", "coefficient_of_restitution": "restitution",
+        "gap": "gap", "initial_gap": "gap", "distance": "gap", "d": "gap",
+    },
+    "circular_motion": {
+        "radius": "radius", "r": "radius", "radius_m": "radius",
+        "speed": "speed", "velocity": "speed", "v": "speed", "tangential_speed": "speed",
+        "mass": "mass", "m": "mass", "mass_kg": "mass",
+    },
+    "waves": {
+        "amplitude1": "amplitude1", "amplitude_1": "amplitude1", "a1": "amplitude1",
+        "amplitude2": "amplitude2", "amplitude_2": "amplitude2", "a2": "amplitude2",
+        "frequency": "frequency", "f": "frequency", "freq": "frequency",
+        "wavelength": "wavelength", "lambda": "wavelength",
+        "phase_deg": "phase_deg", "phase": "phase_deg", "phase_difference": "phase_deg", "phi": "phase_deg",
+    },
+    "refraction": {
+        "n1": "n1", "incident_index": "n1", "refractive_index_1": "n1",
+        "n2": "n2", "transmitted_index": "n2", "refractive_index_2": "n2",
+        "angle_deg": "angle_deg", "angle": "angle_deg", "incident_angle": "angle_deg", "theta1": "angle_deg", "theta": "angle_deg",
+    },
+    "dc_circuit": {
+        "voltage": "voltage", "v": "voltage", "emf": "voltage", "supply_voltage": "voltage",
+        "resistance1": "resistance1", "resistance_1": "resistance1", "r1": "resistance1",
+        "resistance2": "resistance2", "resistance_2": "resistance2", "r2": "resistance2",
+        "parallel": "parallel", "is_parallel": "parallel",
+    },
 }
-PARAM_ALIASES["projectile"].update({"initialvelocity":"initial_speed_mps","initial_velocity":"initial_speed_mps","initial_speed":"initial_speed_mps","v0":"initial_speed_mps","u":"initial_speed_mps","angle":"angle_deg","theta":"angle_deg","initialheight":"height","launch_height":"height","g":"gravity"})
-PARAM_ALIASES["pulley"].update({"m1":"mass1","m2":"mass2","g":"gravity","distance":"travel"})
-PARAM_ALIASES["free_fall"].update({"h":"height","initialvelocity":"initial_speed_mps","initial_velocity":"initial_speed_mps","v0":"initial_speed_mps","g":"gravity"})
-PARAM_ALIASES["inclined_plane"].update({"angle":"angle_deg","theta":"angle_deg","frictioncoefficient":"friction","friction_coefficient":"friction","mu":"friction","m":"mass","g":"gravity"})
-PARAM_ALIASES["pendulum"].update({"initialangle":"angle_deg","initial_angle":"angle_deg","angle":"angle_deg","theta":"angle_deg","l":"length","m":"mass","g":"gravity"})
-PARAM_ALIASES["spring_mass"].update({"springconstant":"spring_constant","k":"spring_constant","x0":"displacement","extension":"displacement","m":"mass"})
-PARAM_ALIASES["collision"].update({"m1":"mass1","m2":"mass2","v1":"velocity1","v2":"velocity2","e":"restitution","coefficient_of_restitution":"restitution"})
-PARAM_ALIASES["circular_motion"].update({"r":"radius","m":"mass","velocity":"speed","linear_speed":"speed"})
-PARAM_ALIASES["waves"].update({"a1":"amplitude1","a2":"amplitude2","f":"frequency","lambda":"wavelength","phase":"phase_deg","phase_difference":"phase_deg","phi":"phase_deg"})
-PARAM_ALIASES["refraction"].update({"incident_index":"n1","refractive_index_1":"n1","transmitted_index":"n2","refractive_index_2":"n2","incident_angle":"angle_deg","angle":"angle_deg","theta":"angle_deg"})
-PARAM_ALIASES["dc_circuit"].update({"v":"voltage","v_source":"voltage","r1":"resistance1","r2":"resistance2","series_or_parallel":"parallel"})
+
 
 def _clean_key(key: str) -> str:
     return key.strip().lower().replace(" ", "_").replace("-", "_")
@@ -53,14 +118,12 @@ def _convert_unit(canonical_name: str, value: float, unit: str | None) -> tuple[
             return value / 100.0, f"Converted {value} {unit} to {value / 100.0:.3g} m/s."
         if u in ("mph", "mi/h"):
             return value * 0.44704, f"Converted {value} {unit} to {value * 0.44704:.3g} m/s."
-
     elif family == "angle":
         if u in ("deg", "degree", "degrees", "°"):
             return value, None
         if u in ("rad", "radian", "radians"):
             deg = math.degrees(value)
-            return deg, f"Converted {value} {unit} to {deg:.3g} deg."
-
+            return deg, f"Converted {value} {unit} to {deg:.3g}°."
     elif family == "mass":
         if u in ("kg", "kilogram", "kilograms"):
             return value, None
@@ -68,7 +131,6 @@ def _convert_unit(canonical_name: str, value: float, unit: str | None) -> tuple[
             return value / 1000.0, f"Converted {value} {unit} to {value / 1000.0:.3g} kg."
         if u in ("lb", "lbs", "pound", "pounds"):
             return value * 0.45359237, f"Converted {value} {unit} to {value * 0.45359237:.3g} kg."
-
     elif family == "length":
         if u in ("m", "meter", "meters", "metre", "metres"):
             return value, None
@@ -78,7 +140,6 @@ def _convert_unit(canonical_name: str, value: float, unit: str | None) -> tuple[
             return value / 1000.0, f"Converted {value} {unit} to {value / 1000.0:.3g} m."
         if u in ("ft", "foot", "feet"):
             return value * 0.3048, f"Converted {value} {unit} to {value * 0.3048:.3g} m."
-
     elif family == "spring_constant":
         if u in ("n/m", "nm-1", "n/meter"):
             return value, None
@@ -86,40 +147,15 @@ def _convert_unit(canonical_name: str, value: float, unit: str | None) -> tuple[
             return value * 100.0, f"Converted {value} {unit} to {value * 100.0:.3g} N/m."
         if u in ("kn/m", "knm-1"):
             return value * 1000.0, f"Converted {value} {unit} to {value * 1000.0:.3g} N/m."
-
-    elif family == "force":
-        if u in ("n", "newton", "newtons"):
-            return value, None
-        if u in ("kn", "kilonewton", "kilonewtons"):
-            return value * 1000.0, f"Converted {value} {unit} to {value * 1000.0:.3g} N."
-
-    elif family == "angular_velocity":
-        if u in ("rad/s", "rads-1", "rad/sec"):
-            return value, None
-        if u in ("rpm", "rev/min"):
-            rad_s = value * (2.0 * math.pi / 60.0)
-            return rad_s, f"Converted {value} {unit} to {rad_s:.3g} rad/s."
-        if u in ("deg/s", "degree/s", "degrees/s"):
-            rad_s = math.radians(value)
-            return rad_s, f"Converted {value} {unit} to {rad_s:.3g} rad/s."
-
     elif family == "frequency":
-        if u in ("hz", "hertz"):
-            return value, None
-        if u in ("khz", "kilohertz"):
+        if u in ("khz",):
             return value * 1000.0, f"Converted {value} {unit} to {value * 1000.0:.3g} Hz."
-
-    elif family == "voltage":
-        if u in ("v", "volt", "volts"):
-            return value, None
-        if u in ("mv", "millivolt", "millivolts"):
-            return value / 1000.0, f"Converted {value} {unit} to {value / 1000.0:.3g} V."
-
     elif family == "resistance":
-        if u in ("ω", "ohm", "ohms"):
-            return value, None
-        if u in ("kω", "kohm", "kohms"):
+        if u in ("kohm", "kω", "kiloohm"):
             return value * 1000.0, f"Converted {value} {unit} to {value * 1000.0:.3g} Ω."
+    elif family == "voltage":
+        if u in ("mv", "millivolt"):
+            return value / 1000.0, f"Converted {value} {unit} to {value / 1000.0:.3g} V."
 
     return value, None
 
@@ -141,14 +177,27 @@ def _dedupe(items: list[str]) -> list[str]:
     return out
 
 
+def _range_warning(experiment: str, canonical: str, value: float, min_v: float, max_v: float) -> str:
+    contract = _CONTRACT_BY_ID.get(experiment, {})
+    title = contract.get("title", experiment)
+    field = contract.get("parameters", {}).get(canonical, {})
+    label = field.get("label", canonical)
+    unit = field.get("unit", "")
+    unit_suffix = f" {unit}" if unit else ""
+    return (
+        f"{title}: {label} ({value:.3g}{unit_suffix}) is out of range "
+        f"(allowed: {min_v:g} to {max_v:g}{unit_suffix})."
+    )
+
+
 def normalize_scene(
     experiment: str,
     extraction: GeminiExtractionResponse,
     known_values: dict[str, Any],
 ) -> SceneSchema:
-    """Normalize units, apply user known_values, validate bounds, and build SceneSchema."""
+    """Normalize units, apply user known_values, validate contract bounds, and build SceneSchema."""
     specs = PARAMETER_SPECS[experiment]
-    aliases = PARAM_ALIASES[experiment]
+    aliases = PARAM_ALIASES.get(experiment, {})
 
     parameters: dict[str, float | None] = {name: None for name in specs}
     uncertainties: list[str] = list(extraction.uncertainties)
@@ -157,7 +206,9 @@ def normalize_scene(
 
     # 1. Apply values observed from the image by Gemini.
     for obs in extraction.observed_parameters:
-        canonical = aliases.get(_clean_key(obs.name))
+        canonical = aliases.get(_clean_key(obs.name)) or (
+            obs.name if obs.name in specs else None
+        )
         if canonical is None or canonical not in specs:
             continue
 
@@ -177,12 +228,10 @@ def normalize_scene(
         if conv_note:
             source_notes.append(conv_note)
 
-        if converted < min_v or converted > max_v or (canonical == 'parallel' and not converted.is_integer()):
-            warnings.append(
-                f"Observed value {converted:.3g} for {canonical} is outside allowed range "
-                f"[{min_v}, {max_v}] and was left unset."
-            )
-            uncertainties.append(f"{canonical} needs user confirmation.")
+        if converted < min_v or converted > max_v:
+            msg = _range_warning(experiment, canonical, converted, min_v, max_v)
+            warnings.append(msg)
+            uncertainties.append(f"Please enter a value between {min_v:g} and {max_v:g} for {canonical}.")
             continue
 
         parameters[canonical] = _round_clean(converted)
@@ -195,7 +244,9 @@ def normalize_scene(
 
     # 2. Apply user-supplied known_values (always take precedence over model guesses).
     for raw_key, raw_val in known_values.items():
-        canonical = aliases.get(_clean_key(raw_key))
+        canonical = aliases.get(_clean_key(raw_key)) or (
+            raw_key if raw_key in specs else None
+        )
         if canonical is None or canonical not in specs:
             warnings.append(f"Ignored unrecognized known value '{raw_key}'.")
             continue
@@ -211,10 +262,8 @@ def normalize_scene(
             warnings.append(f"Ignored invalid numeric known value for '{raw_key}'.")
             continue
 
-        if num_val < min_v or num_val > max_v or (canonical == 'parallel' and not num_val.is_integer()):
-            warnings.append(
-                f"User value {num_val} for {canonical} is outside allowed range [{min_v}, {max_v}] and was ignored."
-            )
+        if num_val < min_v or num_val > max_v:
+            warnings.append(_range_warning(experiment, canonical, num_val, min_v, max_v))
             continue
 
         parameters[canonical] = _round_clean(num_val)
@@ -247,7 +296,7 @@ def normalize_scene(
         )
 
     if not objects:
-        objects = [SceneObject(**obj) for obj in DEFAULT_OBJECTS[experiment]]
+        objects = [SceneObject(**obj) for obj in DEFAULT_OBJECTS.get(experiment, [])]
 
     valid_ids = {obj.id for obj in objects}
     connections: list[SceneConnection] = []
