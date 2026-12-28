@@ -18,10 +18,6 @@ function load(next,{allowDefaults=false}={}){try{const normalized=normalizeScene
 $('experiment').onchange=()=>load(defaultScene($('experiment').value));$('defaults').onclick=()=>load(defaultScene(scene.experiment));$('play').onclick=()=>{$('play').textContent.includes('Pause')?player.pause():player.play();};$('reset').onclick=()=>player.reset();$('timeline').oninput=()=>player.seek(Number($('timeline').value));$('speed').onchange=()=>player.setSpeed(Number($('speed').value));$('graphKey').onchange=()=>player.setGraphKey($('graphKey').value);
 $('import').onclick=()=>{try{load(JSON.parse($('sceneJSON').value),{allowDefaults:true});}catch(e){$('error').textContent=e.message;}};
 $('export').onclick=async()=>{syncJSON();try{await navigator.clipboard.writeText($('sceneJSON').value);$('error').textContent='Scene copied.';}catch{$('sceneJSON').select();$('error').textContent='Select and copy the JSON manually.';}};
-<<<<<<< HEAD
 let initialScene=scene;
 try{const saved=sessionStorage.getItem('inkalive:confirmed-scene');if(saved)initialScene=JSON.parse(saved);}catch{sessionStorage.removeItem('inkalive:confirmed-scene');}
 load(initialScene);
-=======
-load(scene);
->>>>>>> 424f723f281a14d391514b96b38ddd0d5d5067a1
