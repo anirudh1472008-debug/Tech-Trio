@@ -1,0 +1,463 @@
+[
+  {
+    "id": "pulley",
+    "title": "Atwood machine",
+    "parameters": {
+      "mass1": {
+        "label": "Left mass",
+        "unit": "kg",
+        "min": 0.1,
+        "max": 50,
+        "step": 0.1,
+        "default": 5
+      },
+      "mass2": {
+        "label": "Right mass",
+        "unit": "kg",
+        "min": 0.1,
+        "max": 50,
+        "step": 0.1,
+        "default": 3
+      },
+      "gravity": {
+        "label": "Gravity",
+        "unit": "m/s²",
+        "min": 0.1,
+        "max": 30,
+        "step": 0.01,
+        "default": 9.81
+      },
+      "travel": {
+        "label": "Available travel",
+        "unit": "m",
+        "min": 0.2,
+        "max": 10,
+        "step": 0.1,
+        "default": 2
+      }
+    },
+    "assumptions": [
+      "Massless inextensible rope; frictionless, massless fixed pulley.",
+      "Starts from rest; motion stops at the available travel limit."
+    ]
+  },
+  {
+    "id": "projectile",
+    "title": "Projectile motion",
+    "parameters": {
+      "initial_speed_mps": {
+        "label": "Launch speed",
+        "unit": "m/s",
+        "min": 0,
+        "max": 60,
+        "step": 0.5,
+        "default": 20
+      },
+      "angle_deg": {
+        "label": "Launch angle",
+        "unit": "°",
+        "min": 0,
+        "max": 90,
+        "step": 1,
+        "default": 45
+      },
+      "height": {
+        "label": "Launch height",
+        "unit": "m",
+        "min": 0,
+        "max": 30,
+        "step": 0.5,
+        "default": 0
+      },
+      "gravity": {
+        "label": "Gravity",
+        "unit": "m/s²",
+        "min": 0.1,
+        "max": 30,
+        "step": 0.01,
+        "default": 9.81
+      }
+    },
+    "assumptions": [
+      "Uniform gravity, level ground, no air resistance.",
+      "Ends at ground contact."
+    ]
+  },
+  {
+    "id": "free_fall",
+    "title": "Free fall",
+    "parameters": {
+      "height": {
+        "label": "Drop height",
+        "unit": "m",
+        "min": 0.1,
+        "max": 100,
+        "step": 0.5,
+        "default": 20
+      },
+      "initial_speed_mps": {
+        "label": "Initial downward speed",
+        "unit": "m/s",
+        "min": 0,
+        "max": 30,
+        "step": 0.5,
+        "default": 0
+      },
+      "gravity": {
+        "label": "Gravity",
+        "unit": "m/s²",
+        "min": 0.1,
+        "max": 30,
+        "step": 0.01,
+        "default": 9.81
+      }
+    },
+    "assumptions": [
+      "Downward is positive for velocity and acceleration.",
+      "No drag; ends at ground contact."
+    ]
+  },
+  {
+    "id": "inclined_plane",
+    "title": "Inclined plane",
+    "parameters": {
+      "mass": {
+        "label": "Mass",
+        "unit": "kg",
+        "min": 0.1,
+        "max": 50,
+        "step": 0.1,
+        "default": 2
+      },
+      "angle_deg": {
+        "label": "Slope angle",
+        "unit": "°",
+        "min": 0,
+        "max": 75,
+        "step": 1,
+        "default": 30
+      },
+      "friction": {
+        "label": "Friction coefficient",
+        "unit": "",
+        "min": 0,
+        "max": 1.5,
+        "step": 0.01,
+        "default": 0.2
+      },
+      "length": {
+        "label": "Ramp length",
+        "unit": "m",
+        "min": 1,
+        "max": 20,
+        "step": 0.5,
+        "default": 6
+      },
+      "gravity": {
+        "label": "Gravity",
+        "unit": "m/s²",
+        "min": 0.1,
+        "max": 30,
+        "step": 0.01,
+        "default": 9.81
+      }
+    },
+    "assumptions": [
+      "Starts at rest; one coefficient is used for static and kinetic friction.",
+      "Block cannot slide uphill; stops at end of ramp."
+    ]
+  },
+  {
+    "id": "pendulum",
+    "title": "Simple pendulum",
+    "parameters": {
+      "length": {
+        "label": "Length",
+        "unit": "m",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 2
+      },
+      "angle_deg": {
+        "label": "Initial angle",
+        "unit": "°",
+        "min": -15,
+        "max": 15,
+        "step": 1,
+        "default": 12
+      },
+      "mass": {
+        "label": "Mass",
+        "unit": "kg",
+        "min": 0.1,
+        "max": 50,
+        "step": 0.1,
+        "default": 2
+      },
+      "gravity": {
+        "label": "Gravity",
+        "unit": "m/s²",
+        "min": 0.1,
+        "max": 30,
+        "step": 0.01,
+        "default": 9.81
+      }
+    },
+    "assumptions": [
+      "Small-angle approximation (|θ| ≤ 15°), ideal string, no drag.",
+      "Released from rest. Energy graph uses harmonic approximation."
+    ]
+  },
+  {
+    "id": "spring_mass",
+    "title": "Spring–mass oscillator",
+    "parameters": {
+      "mass": {
+        "label": "Mass",
+        "unit": "kg",
+        "min": 0.1,
+        "max": 50,
+        "step": 0.1,
+        "default": 2
+      },
+      "spring_constant": {
+        "label": "Spring constant",
+        "unit": "N/m",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 20
+      },
+      "displacement": {
+        "label": "Initial displacement",
+        "unit": "m",
+        "min": -2,
+        "max": 2,
+        "step": 0.1,
+        "default": 0.8
+      }
+    },
+    "assumptions": [
+      "Ideal linear spring, frictionless horizontal surface, starts from rest."
+    ]
+  },
+  {
+    "id": "collision",
+    "title": "One-dimensional collision",
+    "parameters": {
+      "mass1": {
+        "label": "Mass 1",
+        "unit": "kg",
+        "min": 0.1,
+        "max": 50,
+        "step": 0.1,
+        "default": 2
+      },
+      "mass2": {
+        "label": "Mass 2",
+        "unit": "kg",
+        "min": 0.1,
+        "max": 50,
+        "step": 0.1,
+        "default": 3
+      },
+      "velocity1": {
+        "label": "Initial velocity 1",
+        "unit": "m/s",
+        "min": -10,
+        "max": 10,
+        "step": 0.5,
+        "default": 4
+      },
+      "velocity2": {
+        "label": "Initial velocity 2",
+        "unit": "m/s",
+        "min": -10,
+        "max": 10,
+        "step": 0.5,
+        "default": -1
+      },
+      "restitution": {
+        "label": "Coefficient of restitution",
+        "unit": "",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 1
+      },
+      "gap": {
+        "label": "Initial gap",
+        "unit": "m",
+        "min": 0.2,
+        "max": 10,
+        "step": 0.2,
+        "default": 4
+      }
+    },
+    "assumptions": [
+      "Instantaneous one-dimensional impact; no external force.",
+      "Positions refer to contact points; mass 1 starts on the left. No impact if bodies are separating."
+    ]
+  },
+  {
+    "id": "circular_motion",
+    "title": "Uniform circular motion",
+    "parameters": {
+      "radius": {
+        "label": "Radius",
+        "unit": "m",
+        "min": 0.2,
+        "max": 10,
+        "step": 0.1,
+        "default": 3
+      },
+      "speed": {
+        "label": "Speed",
+        "unit": "m/s",
+        "min": 0.1,
+        "max": 20,
+        "step": 0.1,
+        "default": 5
+      },
+      "mass": {
+        "label": "Mass",
+        "unit": "kg",
+        "min": 0.1,
+        "max": 50,
+        "step": 0.1,
+        "default": 2
+      }
+    },
+    "assumptions": [
+      "Constant speed and radius; ideal centripetal constraint."
+    ]
+  },
+  {
+    "id": "waves",
+    "title": "Wave superposition",
+    "parameters": {
+      "amplitude1": {
+        "label": "Amplitude 1",
+        "unit": "m",
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "default": 1
+      },
+      "amplitude2": {
+        "label": "Amplitude 2",
+        "unit": "m",
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "default": 1
+      },
+      "frequency": {
+        "label": "Frequency",
+        "unit": "Hz",
+        "min": 0.2,
+        "max": 4,
+        "step": 0.1,
+        "default": 1
+      },
+      "wavelength": {
+        "label": "Wavelength",
+        "unit": "m",
+        "min": 0.2,
+        "max": 5,
+        "step": 0.1,
+        "default": 2
+      },
+      "phase_deg": {
+        "label": "Phase difference",
+        "unit": "°",
+        "min": 0,
+        "max": 360,
+        "step": 5,
+        "default": 90
+      }
+    },
+    "assumptions": [
+      "Identical frequency and wavelength; linear superposition.",
+      "Time graph is measured at x = 0."
+    ]
+  },
+  {
+    "id": "refraction",
+    "title": "Refraction & total internal reflection",
+    "parameters": {
+      "n1": {
+        "label": "Incident index",
+        "unit": "",
+        "min": 1,
+        "max": 3,
+        "step": 0.01,
+        "default": 1.5
+      },
+      "n2": {
+        "label": "Transmitted index",
+        "unit": "",
+        "min": 1,
+        "max": 3,
+        "step": 0.01,
+        "default": 1
+      },
+      "angle_deg": {
+        "label": "Incident angle",
+        "unit": "°",
+        "min": 0,
+        "max": 89,
+        "step": 1,
+        "default": 30
+      }
+    },
+    "assumptions": [
+      "Ideal planar interface between transparent isotropic media.",
+      "Ray display is geometric; no intensity or polarization prediction.",
+      "Graph is an angle sweep, not a time-varying physical ray."
+    ]
+  },
+  {
+    "id": "dc_circuit",
+    "title": "DC resistor network",
+    "parameters": {
+      "voltage": {
+        "label": "Supply voltage",
+        "unit": "V",
+        "min": 0,
+        "max": 24,
+        "step": 0.5,
+        "default": 12
+      },
+      "resistance1": {
+        "label": "Resistance 1",
+        "unit": "Ω",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 10
+      },
+      "resistance2": {
+        "label": "Resistance 2",
+        "unit": "Ω",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 20
+      },
+      "parallel": {
+        "label": "Parallel (1) / series (0)",
+        "unit": "",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "default": 0
+      }
+    },
+    "assumptions": [
+      "Ideal DC source, ohmic resistors, steady state.",
+      "Moving dots indicate conventional current, not measured electron drift speed."
+    ]
+  }
+]

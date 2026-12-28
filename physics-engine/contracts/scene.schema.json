@@ -1,0 +1,567 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InkAlive confirmed scene v1.0",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "experiment",
+        "parameters"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "experiment": {
+          "const": "pulley"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "mass1",
+            "mass2",
+            "gravity",
+            "travel"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mass1": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 50,
+              "description": "Left mass (kg)"
+            },
+            "mass2": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 50,
+              "description": "Right mass (kg)"
+            },
+            "gravity": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 30,
+              "description": "Gravity (m/s²)"
+            },
+            "travel": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 10,
+              "description": "Available travel (m)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "experiment",
+        "parameters"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "experiment": {
+          "const": "projectile"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "initial_speed_mps",
+            "angle_deg",
+            "height",
+            "gravity"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "initial_speed_mps": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60,
+              "description": "Launch speed (m/s)"
+            },
+            "angle_deg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90,
+              "description": "Launch angle (°)"
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30,
+              "description": "Launch height (m)"
+            },
+            "gravity": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 30,
+              "description": "Gravity (m/s²)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "experiment",
+        "parameters"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "experiment": {
+          "const": "free_fall"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "height",
+            "initial_speed_mps",
+            "gravity"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "height": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100,
+              "description": "Drop height (m)"
+            },
+            "initial_speed_mps": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30,
+              "description": "Initial downward speed (m/s)"
+            },
+            "gravity": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 30,
+              "description": "Gravity (m/s²)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "experiment",
+        "parameters"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "experiment": {
+          "const": "inclined_plane"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "mass",
+            "angle_deg",
+            "friction",
+            "length",
+            "gravity"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mass": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 50,
+              "description": "Mass (kg)"
+            },
+            "angle_deg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 75,
+              "description": "Slope angle (°)"
+            },
+            "friction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.5,
+              "description": "Friction coefficient ()"
+            },
+            "length": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 20,
+              "description": "Ramp length (m)"
+            },
+            "gravity": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 30,
+              "description": "Gravity (m/s²)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "experiment",
+        "parameters"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "experiment": {
+          "const": "pendulum"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "length",
+            "angle_deg",
+            "mass",
+            "gravity"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "length": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10,
+              "description": "Length (m)"
+            },
+            "angle_deg": {
+              "type": "number",
+              "minimum": -15,
+              "maximum": 15,
+              "description": "Initial angle (°)"
+            },
+            "mass": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 50,
+              "description": "Mass (kg)"
+            },
+            "gravity": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 30,
+              "description": "Gravity (m/s²)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "experiment",
+        "parameters"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "experiment": {
+          "const": "spring_mass"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "mass",
+            "spring_constant",
+            "displacement"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mass": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 50,
+              "description": "Mass (kg)"
+            },
+            "spring_constant": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Spring constant (N/m)"
+            },
+            "displacement": {
+              "type": "number",
+              "minimum": -2,
+              "maximum": 2,
+              "description": "Initial displacement (m)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "experiment",
+        "parameters"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "experiment": {
+          "const": "collision"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "mass1",
+            "mass2",
+            "velocity1",
+            "velocity2",
+            "restitution",
+            "gap"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mass1": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 50,
+              "description": "Mass 1 (kg)"
+            },
+            "mass2": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 50,
+              "description": "Mass 2 (kg)"
+            },
+            "velocity1": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 10,
+              "description": "Initial velocity 1 (m/s)"
+            },
+            "velocity2": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 10,
+              "description": "Initial velocity 2 (m/s)"
+            },
+            "restitution": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Coefficient of restitution ()"
+            },
+            "gap": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 10,
+              "description": "Initial gap (m)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "experiment",
+        "parameters"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "experiment": {
+          "const": "circular_motion"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "radius",
+            "speed",
+            "mass"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "radius": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 10,
+              "description": "Radius (m)"
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 20,
+              "description": "Speed (m/s)"
+            },
+            "mass": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 50,
+              "description": "Mass (kg)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "experiment",
+        "parameters"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "experiment": {
+          "const": "waves"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "amplitude1",
+            "amplitude2",
+            "frequency",
+            "wavelength",
+            "phase_deg"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amplitude1": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2,
+              "description": "Amplitude 1 (m)"
+            },
+            "amplitude2": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2,
+              "description": "Amplitude 2 (m)"
+            },
+            "frequency": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 4,
+              "description": "Frequency (Hz)"
+            },
+            "wavelength": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 5,
+              "description": "Wavelength (m)"
+            },
+            "phase_deg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360,
+              "description": "Phase difference (°)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "experiment",
+        "parameters"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "experiment": {
+          "const": "refraction"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "n1",
+            "n2",
+            "angle_deg"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "n1": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3,
+              "description": "Incident index ()"
+            },
+            "n2": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3,
+              "description": "Transmitted index ()"
+            },
+            "angle_deg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 89,
+              "description": "Incident angle (°)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "experiment",
+        "parameters"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "experiment": {
+          "const": "dc_circuit"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "voltage",
+            "resistance1",
+            "resistance2",
+            "parallel"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "voltage": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 24,
+              "description": "Supply voltage (V)"
+            },
+            "resistance1": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Resistance 1 (Ω)"
+            },
+            "resistance2": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Resistance 2 (Ω)"
+            },
+            "parallel": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Parallel (1) / series (0) ()"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

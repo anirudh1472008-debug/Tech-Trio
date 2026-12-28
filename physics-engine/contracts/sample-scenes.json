@@ -1,0 +1,112 @@
+[
+  {
+    "schema_version": "1.0",
+    "experiment": "pulley",
+    "parameters": {
+      "mass1": 5,
+      "mass2": 3,
+      "gravity": 9.81,
+      "travel": 2
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "experiment": "projectile",
+    "parameters": {
+      "initial_speed_mps": 20,
+      "angle_deg": 45,
+      "height": 0,
+      "gravity": 9.81
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "experiment": "free_fall",
+    "parameters": {
+      "height": 20,
+      "initial_speed_mps": 0,
+      "gravity": 9.81
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "experiment": "inclined_plane",
+    "parameters": {
+      "mass": 2,
+      "angle_deg": 30,
+      "friction": 0.2,
+      "length": 6,
+      "gravity": 9.81
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "experiment": "pendulum",
+    "parameters": {
+      "length": 2,
+      "angle_deg": 12,
+      "mass": 2,
+      "gravity": 9.81
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "experiment": "spring_mass",
+    "parameters": {
+      "mass": 2,
+      "spring_constant": 20,
+      "displacement": 0.8
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "experiment": "collision",
+    "parameters": {
+      "mass1": 2,
+      "mass2": 3,
+      "velocity1": 4,
+      "velocity2": -1,
+      "restitution": 1,
+      "gap": 4
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "experiment": "circular_motion",
+    "parameters": {
+      "radius": 3,
+      "speed": 5,
+      "mass": 2
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "experiment": "waves",
+    "parameters": {
+      "amplitude1": 1,
+      "amplitude2": 1,
+      "frequency": 1,
+      "wavelength": 2,
+      "phase_deg": 90
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "experiment": "refraction",
+    "parameters": {
+      "n1": 1.5,
+      "n2": 1,
+      "angle_deg": 30
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "experiment": "dc_circuit",
+    "parameters": {
+      "voltage": 12,
+      "resistance1": 10,
+      "resistance2": 20,
+      "parallel": 0
+    }
+  }
+]
