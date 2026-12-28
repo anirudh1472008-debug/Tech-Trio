@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { examples, prepareScene, validate } from '../scene.js';
 import { toEngineScene } from '../src/engineBridge.js';
-import { createSimulation, experiments } from '../physics-engine/engine.js';
+import { createSimulation, experiments } from '../../physics-engine/engine.js';
 import { readFileSync } from 'node:fs';
 
 test('every dropdown experiment runs in the engine', () => {
@@ -31,7 +31,7 @@ test('unsupported model is rejected', () => {
 
 test('every backend sample runs unchanged in the engine', () => {
   for (const spec of experiments) {
-    const path = new URL(`../backend/samples/${spec.id}.json`, import.meta.url);
+    const path = new URL(`../../backend/samples/${spec.id}.json`, import.meta.url);
     const sample = JSON.parse(readFileSync(path, 'utf8'));
     assert.ok(createSimulation(sample).duration >= 0, spec.id);
   }

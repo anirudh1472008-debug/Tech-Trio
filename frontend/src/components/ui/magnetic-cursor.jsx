@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import './magnetic-cursor.css';
 
 /** Spring-driven cursor. Decorative only; pointer events still reach native controls. */
-export function MagneticCursor({ children, magneticFactor = 0.55, blendMode = 'difference', cursorSize = 38 }) {
+export function MagneticCursor({ children, magneticFactor = 0.55, cursorSize = 38 }) {
   const blobRef = useRef(null);
   const dotRef = useRef(null);
 
@@ -99,7 +99,7 @@ export function MagneticCursor({ children, magneticFactor = 0.55, blendMode = 'd
 
   return <>
     {children}
-    <span ref={blobRef} className="magnetic-cursor" style={{ width: cursorSize, height: cursorSize, mixBlendMode: blendMode }} aria-hidden="true" />
+    <span ref={blobRef} className="magnetic-cursor" style={{ width: cursorSize, height: cursorSize }} aria-hidden="true" />
     <span ref={dotRef} className="magnetic-cursor-dot" aria-hidden="true" />
   </>;
 }

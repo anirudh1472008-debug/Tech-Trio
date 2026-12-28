@@ -1,4 +1,4 @@
-import { experiments, defaultScene, normalizeScene } from './physics-engine/engine.js';
+import { experiments, defaultScene, normalizeScene } from '../physics-engine/engine.js';
 
 export const examples = Object.fromEntries(experiments.map(spec => [spec.id, defaultScene(spec.id).parameters]));
 export const labels = Object.fromEntries(experiments.map(spec => [spec.id, spec.title]));
