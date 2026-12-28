@@ -1,0 +1,10 @@
+{
+  "experiment": "spring",
+  "parameters": {
+    "mass": 2,
+    "springConstant": 100,
+    "displacement": 0.2,
+    "initialVelocity": 0,
+    "damping": 0.1
+  }
+}

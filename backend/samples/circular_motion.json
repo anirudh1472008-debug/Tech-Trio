@@ -1,0 +1,8 @@
+{
+  "experiment": "circular_motion",
+  "parameters": {
+    "mass": 2,
+    "radius": 3,
+    "angularVelocity": 2
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "experiment": "pulley",
+  "parameters": {
+    "mass1": 5,
+    "mass2": 3,
+    "gravity": 9.81
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "experiment": "free_fall",
+  "parameters": {
+    "height": 50,
+    "mass": 2,
+    "initialVelocity": 0,
+    "gravity": 9.81
+  }
+}
