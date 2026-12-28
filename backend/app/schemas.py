@@ -1,58 +1,21 @@
-"""Shared scene schema (v1.0) and Gemini structured extraction schemas."""
-
+"""Scene schema shared with the 11-model physics engine."""
 from __future__ import annotations
-
+import json
+from pathlib import Path
 from typing import Any, Literal
-
 from pydantic import BaseModel, ConfigDict, Field
 
-
-SUPPORTED_EXPERIMENTS: tuple[str, ...] = (
-    "projectile",
-    "pulley",
-    "inclined_plane",
-    "spring",
-    "pendulum",
-    "collision",
-    "free_fall",
-    "circular_motion",
-    "horizontal_motion",
-    "lever",
-    "connected_blocks",
-    "pulley_incline",
-)
-
+CONTRACT_PATH = Path(__file__).resolve().parents[2] / "physics-engine" / "contracts" / "experiments.json"
+CONTRACTS = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+SUPPORTED_EXPERIMENTS: tuple[str, ...] = tuple(item["id"] for item in CONTRACTS)
 ExperimentType = Literal[
-    "projectile",
-    "pulley",
-    "inclined_plane",
-    "spring",
-    "pendulum",
-    "collision",
-    "free_fall",
-    "circular_motion",
-    "horizontal_motion",
-    "lever",
-    "connected_blocks",
-    "pulley_incline",
+    "pulley", "projectile", "free_fall", "inclined_plane", "pendulum", "spring_mass",
+    "collision", "circular_motion", "waves", "refraction", "dc_circuit",
 ]
-
 GeminiExperimentType = Literal[
-    "projectile",
-    "pulley",
-    "inclined_plane",
-    "spring",
-    "pendulum",
-    "collision",
-    "free_fall",
-    "circular_motion",
-    "horizontal_motion",
-    "lever",
-    "connected_blocks",
-    "pulley_incline",
-    "unsupported",
+    "pulley", "projectile", "free_fall", "inclined_plane", "pendulum", "spring_mass",
+    "collision", "circular_motion", "waves", "refraction", "dc_circuit", "unsupported",
 ]
-
 
 class Position(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -107,9 +70,9 @@ class ObservedParameter(BaseModel):
         description=(
             "Parameter name visible in the diagram, using the team's camelCase names when possible "
             "(e.g. initialVelocity, angle, initialHeight, gravity, mass, mass1, mass2, "
-            "frictionCoefficient, springConstant, displacement, damping, length, initialAngle, "
-            "velocity1, velocity2, restitution, height, radius, angularVelocity, appliedForce, "
-            "effortForce, effortArm, loadForce, loadArm, inclinedMass, hangingMass)."
+            "initial_speed_mps, angle_deg, height, mass1, mass2, gravity, travel, "
+            "friction, length, spring_constant, displacement, amplitude1, frequency, "
+            "wavelength, n1, n2, voltage, resistance1, resistance2, parallel)."
         )
     )
     value: float | None = Field(
@@ -148,7 +111,7 @@ class GeminiExtractionResponse(BaseModel):
 
     experiment: GeminiExperimentType
     supported: bool = Field(
-        description="False if the drawing is not one of the 12 supported physics experiments."
+        description="False if the drawing is not one of the 11 supported physics experiments."
     )
     unsupported_reason: str | None = Field(
         default=None,
@@ -167,161 +130,32 @@ class GeminiExtractionResponse(BaseModel):
 # Format: experiment -> param_name -> (min_value, max_value, default_value_or_None)
 # ---------------------------------------------------------------------------
 
+# Range and safe-default policy. Unreadable measured values remain null for student review.
 PARAMETER_SPECS: dict[str, dict[str, tuple[float, float, float | None]]] = {
-    "projectile": {
-        "initialVelocity": (0.0, 500.0, None),
-        "angle": (-90.0, 90.0, None),
-        "initialHeight": (0.0, 1000.0, 0.0),
-        "gravity": (0.1, 100.0, 9.81),
-    },
-    "pulley": {
-        "mass1": (0.01, 10000.0, None),
-        "mass2": (0.01, 10000.0, None),
-        "gravity": (0.1, 100.0, 9.81),
-    },
-    "inclined_plane": {
-        "mass": (0.01, 10000.0, None),
-        "angle": (0.0, 89.9, None),
-        "frictionCoefficient": (0.0, 2.0, 0.0),
-        "initialVelocity": (-200.0, 200.0, 0.0),
-        "gravity": (0.1, 100.0, 9.81),
-    },
-    "spring": {
-        "mass": (0.01, 10000.0, None),
-        "springConstant": (0.1, 100000.0, None),
-        "displacement": (-100.0, 100.0, None),
-        "initialVelocity": (-200.0, 200.0, 0.0),
-        "damping": (0.0, 1000.0, 0.0),
-    },
-    "pendulum": {
-        "mass": (0.01, 1000.0, 1.0),
-        "length": (0.05, 100.0, None),
-        "initialAngle": (-175.0, 175.0, None),
-        "gravity": (0.1, 100.0, 9.81),
-        "damping": (0.0, 100.0, 0.0),
-    },
-    "collision": {
-        "mass1": (0.01, 10000.0, None),
-        "mass2": (0.01, 10000.0, None),
-        "velocity1": (-500.0, 500.0, None),
-        "velocity2": (-500.0, 500.0, None),
-        "restitution": (0.0, 1.0, 1.0),
-    },
-    "free_fall": {
-        "height": (0.0, 10000.0, None),
-        "mass": (0.01, 10000.0, 1.0),
-        "initialVelocity": (-500.0, 500.0, 0.0),
-        "gravity": (0.1, 100.0, 9.81),
-    },
-    "circular_motion": {
-        "mass": (0.01, 10000.0, None),
-        "radius": (0.01, 1000.0, None),
-        "angularVelocity": (-1000.0, 1000.0, None),
-    },
-    "horizontal_motion": {
-        "mass": (0.01, 10000.0, None),
-        "appliedForce": (-100000.0, 100000.0, None),
-        "frictionCoefficient": (0.0, 2.0, 0.0),
-        "initialVelocity": (-500.0, 500.0, 0.0),
-        "gravity": (0.1, 100.0, 9.81),
-    },
-    "lever": {
-        "effortForce": (0.0, 100000.0, None),
-        "effortArm": (0.01, 100.0, None),
-        "loadForce": (0.0, 100000.0, None),
-        "loadArm": (0.01, 100.0, None),
-    },
-    "connected_blocks": {
-        "mass1": (0.01, 10000.0, None),
-        "mass2": (0.01, 10000.0, None),
-        "appliedForce": (-100000.0, 100000.0, None),
-        "frictionCoefficient": (0.0, 2.0, 0.0),
-        "gravity": (0.1, 100.0, 9.81),
-    },
-    "pulley_incline": {
-        "inclinedMass": (0.01, 10000.0, None),
-        "hangingMass": (0.01, 10000.0, None),
-        "angle": (0.0, 89.9, None),
-        "frictionCoefficient": (0.0, 2.0, 0.0),
-        "gravity": (0.1, 100.0, 9.81),
-    },
+    item["id"]: {
+        key: (float(field["min"]), float(field["max"]), 9.81 if key == "gravity" else None)
+        for key, field in item["parameters"].items()
+    }
+    for item in CONTRACTS
 }
-
-# Maps each canonical camelCase parameter name to its SI unit family for automatic conversion.
 PARAM_UNIT_FAMILY: dict[str, str] = {
-    "initialVelocity": "speed",
-    "velocity1": "speed",
-    "velocity2": "speed",
-    "angle": "angle",
-    "initialAngle": "angle",
-    "initialHeight": "length",
-    "displacement": "length",
-    "length": "length",
-    "height": "length",
-    "radius": "length",
-    "effortArm": "length",
-    "loadArm": "length",
-    "mass": "mass",
-    "mass1": "mass",
-    "mass2": "mass",
-    "inclinedMass": "mass",
-    "hangingMass": "mass",
-    "springConstant": "spring_constant",
-    "appliedForce": "force",
-    "effortForce": "force",
-    "loadForce": "force",
-    "angularVelocity": "angular_velocity",
-    "gravity": "accel",
+    "initial_speed_mps": "speed", "speed": "speed", "velocity1": "speed", "velocity2": "speed",
+    "angle_deg": "angle", "phase_deg": "angle", "mass": "mass", "mass1": "mass", "mass2": "mass",
+    "height": "length", "length": "length", "travel": "length", "gap": "length",
+    "radius": "length", "displacement": "length", "amplitude1": "length", "amplitude2": "length",
+    "wavelength": "length", "spring_constant": "spring_constant",
+    "frequency": "frequency", "voltage": "voltage", "resistance1": "resistance", "resistance2": "resistance",
 }
-
 DEFAULT_OBJECTS: dict[str, list[dict[str, Any]]] = {
-    "projectile": [
-        {"id": "projectile_1", "type": "projectile", "label": "ball", "position": {"x_m": 0.0, "y_m": 0.0}}
-    ],
-    "pulley": [
-        {"id": "pulley_1", "type": "pulley", "label": "pulley", "position": {"x_m": 0.0, "y_m": 0.0}},
-        {"id": "mass_1", "type": "block", "label": "mass 1", "position": None},
-        {"id": "mass_2", "type": "block", "label": "mass 2", "position": None},
-    ],
-    "inclined_plane": [
-        {"id": "ramp_1", "type": "inclined_plane", "label": "ramp", "position": {"x_m": 0.0, "y_m": 0.0}},
-        {"id": "block_1", "type": "block", "label": "block", "position": None},
-    ],
-    "spring": [
-        {"id": "anchor_1", "type": "anchor", "label": "wall", "position": {"x_m": 0.0, "y_m": 0.0}},
-        {"id": "mass_1", "type": "block", "label": "mass", "position": None},
-    ],
-    "pendulum": [
-        {"id": "pivot_1", "type": "pivot", "label": "pivot", "position": {"x_m": 0.0, "y_m": 0.0}},
-        {"id": "bob_1", "type": "bob", "label": "bob", "position": None},
-    ],
-    "collision": [
-        {"id": "body_1", "type": "body", "label": "object 1", "position": None},
-        {"id": "body_2", "type": "body", "label": "object 2", "position": None},
-    ],
-    "free_fall": [
-        {"id": "object_1", "type": "body", "label": "falling object", "position": None}
-    ],
-    "circular_motion": [
-        {"id": "center_1", "type": "pivot", "label": "center", "position": {"x_m": 0.0, "y_m": 0.0}},
-        {"id": "mass_1", "type": "body", "label": "revolving mass", "position": None},
-    ],
-    "horizontal_motion": [
-        {"id": "surface_1", "type": "surface", "label": "ground", "position": {"x_m": 0.0, "y_m": 0.0}},
-        {"id": "block_1", "type": "block", "label": "block", "position": None},
-    ],
-    "lever": [
-        {"id": "fulcrum_1", "type": "fulcrum", "label": "fulcrum", "position": {"x_m": 0.0, "y_m": 0.0}},
-        {"id": "beam_1", "type": "beam", "label": "lever arm", "position": None},
-    ],
-    "connected_blocks": [
-        {"id": "block_1", "type": "block", "label": "block 1", "position": None},
-        {"id": "block_2", "type": "block", "label": "block 2", "position": None},
-    ],
-    "pulley_incline": [
-        {"id": "ramp_1", "type": "inclined_plane", "label": "ramp", "position": {"x_m": 0.0, "y_m": 0.0}},
-        {"id": "pulley_1", "type": "pulley", "label": "pulley", "position": None},
-        {"id": "block_1", "type": "block", "label": "inclined mass", "position": None},
-        {"id": "block_2", "type": "block", "label": "hanging mass", "position": None},
-    ],
+    "pulley": [{"id":"pulley_1","type":"pulley","label":"pulley"},{"id":"mass_1","type":"mass","label":"mass 1"},{"id":"mass_2","type":"mass","label":"mass 2"}],
+    "projectile": [{"id":"projectile_1","type":"projectile","label":"projectile"}],
+    "free_fall": [{"id":"body_1","type":"body","label":"falling body"}],
+    "inclined_plane": [{"id":"ramp_1","type":"ramp","label":"inclined plane"},{"id":"block_1","type":"block","label":"block"}],
+    "pendulum": [{"id":"pivot_1","type":"pivot","label":"pivot"},{"id":"bob_1","type":"bob","label":"bob"}],
+    "spring_mass": [{"id":"anchor_1","type":"anchor","label":"anchor"},{"id":"mass_1","type":"mass","label":"spring mass"}],
+    "collision": [{"id":"body_1","type":"body","label":"body 1"},{"id":"body_2","type":"body","label":"body 2"}],
+    "circular_motion": [{"id":"center_1","type":"center","label":"center"},{"id":"mass_1","type":"mass","label":"orbiting mass"}],
+    "waves": [{"id":"wave_1","type":"wave","label":"wave 1"},{"id":"wave_2","type":"wave","label":"wave 2"}],
+    "refraction": [{"id":"surface_1","type":"interface","label":"boundary"},{"id":"ray_1","type":"ray","label":"incident ray"}],
+    "dc_circuit": [{"id":"source_1","type":"battery","label":"source"},{"id":"resistor_1","type":"resistor","label":"resistor 1"},{"id":"resistor_2","type":"resistor","label":"resistor 2"}],
 }

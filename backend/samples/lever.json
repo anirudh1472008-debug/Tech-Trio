@@ -1,9 +1,0 @@
-{
-  "experiment": "lever",
-  "parameters": {
-    "effortForce": 100,
-    "effortArm": 2,
-    "loadForce": 50,
-    "loadArm": 3
-  }
-}

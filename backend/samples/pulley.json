@@ -1,8 +1,10 @@
 {
+  "schema_version": "1.0",
   "experiment": "pulley",
   "parameters": {
     "mass1": 5,
     "mass2": 3,
-    "gravity": 9.81
+    "gravity": 9.81,
+    "travel": 2
   }
 }

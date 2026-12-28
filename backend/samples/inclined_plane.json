@@ -1,10 +1,11 @@
 {
+  "schema_version": "1.0",
   "experiment": "inclined_plane",
   "parameters": {
-    "mass": 5,
-    "angle": 30,
-    "frictionCoefficient": 0.2,
-    "initialVelocity": 0,
+    "mass": 2,
+    "angle_deg": 30,
+    "friction": 0.2,
+    "length": 6,
     "gravity": 9.81
   }
 }

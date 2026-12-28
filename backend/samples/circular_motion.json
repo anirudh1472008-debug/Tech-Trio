@@ -1,8 +1,9 @@
 {
+  "schema_version": "1.0",
   "experiment": "circular_motion",
   "parameters": {
-    "mass": 2,
     "radius": 3,
-    "angularVelocity": 2
+    "speed": 5,
+    "mass": 2
   }
 }

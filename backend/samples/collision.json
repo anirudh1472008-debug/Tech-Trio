@@ -1,10 +1,12 @@
 {
+  "schema_version": "1.0",
   "experiment": "collision",
   "parameters": {
-    "mass1": 5,
+    "mass1": 2,
     "mass2": 3,
-    "velocity1": 10,
-    "velocity2": -5,
-    "restitution": 1
+    "velocity1": 4,
+    "velocity2": -1,
+    "restitution": 1,
+    "gap": 4
   }
 }

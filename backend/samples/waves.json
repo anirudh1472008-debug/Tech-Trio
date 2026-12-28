@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "experiment": "waves",
+  "parameters": {
+    "amplitude1": 1,
+    "amplitude2": 1,
+    "frequency": 1,
+    "wavelength": 2,
+    "phase_deg": 90
+  }
+}

@@ -22,34 +22,31 @@ from .errors import (
     ERROR_UNSUPPORTED_EXPERIMENT,
 )
 from .image_utils import ProcessedImage
-from .schemas import GeminiExtractionResponse, SUPPORTED_EXPERIMENTS
+from .schemas import CONTRACTS, GeminiExtractionResponse, SUPPORTED_EXPERIMENTS
 
 logger = logging.getLogger("inkalive.gemini")
 
-SYSTEM_INSTRUCTION = """You are an expert physics diagram interpreter for InkAlive.
-Your ONLY job is to read a student's hand-drawn physics sketch and output structured JSON matching the provided schema.
+_experiment_lines = "\n".join(
+    f"   - {item['id']} ({', '.join(item['parameters'])})"
+    for item in CONTRACTS
+)
+SYSTEM_INSTRUCTION = f"""You are an expert physics diagram interpreter for InkAlive.
+Your ONLY job is to read a student's physics sketch and output structured JSON matching the provided schema.
 
 Strict rules:
-1. Identify ONLY these 12 supported experiments:
-   - projectile (initialVelocity, angle, initialHeight, gravity)
-   - pulley (mass1, mass2, gravity)
-   - inclined_plane (mass, angle, frictionCoefficient, initialVelocity, gravity)
-   - spring (mass, springConstant, displacement, initialVelocity, damping)
-   - pendulum (mass, length, initialAngle, gravity, damping)
-   - collision (mass1, mass2, velocity1, velocity2, restitution)
-   - free_fall (height, mass, initialVelocity, gravity)
-   - circular_motion (mass, radius, angularVelocity)
-   - horizontal_motion (mass, appliedForce, frictionCoefficient, initialVelocity, gravity)
-   - lever (effortForce, effortArm, loadForce, loadArm)
-   - connected_blocks (mass1, mass2, appliedForce, frictionCoefficient, gravity)
-   - pulley_incline (inclinedMass, hangingMass, angle, frictionCoefficient, gravity)
-   If the image is something else (e.g. a circuit, optics, thermodynamics, blank page, photo of a person, unreadable scribble), set supported=false, experiment="unsupported", and explain briefly in unsupported_reason.
-2. Extract visible labels, symbols, and numeric values with their exact units as written on the diagram (e.g. "m/s", "km/h", "deg", "rad", "cm", "m", "g", "kg", "N", "N/m", "rad/s", "rpm").
-3. Do NOT guess or invent precise numbers that are not clearly written. Leave value=null and add a clear note in uncertainties instead.
-4. Separate what is visibly observed in the image from defaults and user-provided values. Note observations in source_notes.
-5. Do NOT calculate trajectories, accelerations, forces, energies, velocities after collision, or final answers.
-6. Do NOT claim a diagram is physically valid when a connection, surface, or setup is unclear; flag it in warnings or uncertainties.
-7. Output valid JSON matching the schema and nothing else.
+1. Identify ONLY these 11 experiments that the simulation engine supports:
+{_experiment_lines}
+   If the image shows something else, including horizontal motion, a lever, connected blocks,
+   a pulley on an incline, or an unreadable image, set supported=false,
+   experiment="unsupported", and explain briefly in unsupported_reason.
+2. Extract visible labels, symbols, and numeric values with their exact units as written.
+3. Do NOT guess or calculate values missing from the sketch. Leave value=null and add an uncertainty.
+4. Separate observations from defaults and user-supplied values in source_notes.
+5. Do NOT solve the physics problem or calculate the final answer.
+6. Flag ambiguous objects, connections, and setup details in warnings or uncertainties.
+7. For dc_circuit, use parallel=1 only when the sketch clearly shows parallel resistors;
+   use parallel=0 only when it clearly shows series resistors.
+8. Output valid JSON matching the schema and nothing else.
 """
 
 

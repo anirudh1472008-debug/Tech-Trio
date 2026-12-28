@@ -16,252 +16,22 @@ from .schemas import (
     SceneSchema,
 )
 
-# Maps lowercase/snake_case/symbol aliases to the team's exact camelCase parameter names.
+# Canonical engine parameter names plus common labels used on student sketches.
 PARAM_ALIASES: dict[str, dict[str, str]] = {
-    "projectile": {
-        "initialvelocity": "initialVelocity",
-        "initial_velocity": "initialVelocity",
-        "initial_speed": "initialVelocity",
-        "initial_speed_mps": "initialVelocity",
-        "speed": "initialVelocity",
-        "velocity": "initialVelocity",
-        "v0": "initialVelocity",
-        "v": "initialVelocity",
-        "u": "initialVelocity",
-        "angle": "angle",
-        "angle_deg": "angle",
-        "launch_angle": "angle",
-        "theta": "angle",
-        "initialheight": "initialHeight",
-        "initial_height": "initialHeight",
-        "launch_height": "initialHeight",
-        "launch_height_m": "initialHeight",
-        "height": "initialHeight",
-        "h0": "initialHeight",
-        "y0": "initialHeight",
-        "gravity": "gravity",
-        "gravity_mps2": "gravity",
-        "g": "gravity",
-    },
-    "pulley": {
-        "mass1": "mass1",
-        "mass_1": "mass1",
-        "mass_1_kg": "mass1",
-        "m1": "mass1",
-        "mass2": "mass2",
-        "mass_2": "mass2",
-        "mass_2_kg": "mass2",
-        "m2": "mass2",
-        "gravity": "gravity",
-        "gravity_mps2": "gravity",
-        "g": "gravity",
-    },
-    "inclined_plane": {
-        "mass": "mass",
-        "mass_kg": "mass",
-        "m": "mass",
-        "angle": "angle",
-        "angle_deg": "angle",
-        "incline_angle": "angle",
-        "slope_angle": "angle",
-        "theta": "angle",
-        "frictioncoefficient": "frictionCoefficient",
-        "friction_coefficient": "frictionCoefficient",
-        "coefficient_of_friction": "frictionCoefficient",
-        "friction": "frictionCoefficient",
-        "mu": "frictionCoefficient",
-        "mu_k": "frictionCoefficient",
-        "mu_s": "frictionCoefficient",
-        "initialvelocity": "initialVelocity",
-        "initial_velocity": "initialVelocity",
-        "initial_speed": "initialVelocity",
-        "initial_speed_mps": "initialVelocity",
-        "v0": "initialVelocity",
-        "u": "initialVelocity",
-        "gravity": "gravity",
-        "gravity_mps2": "gravity",
-        "g": "gravity",
-    },
-    "spring": {
-        "mass": "mass",
-        "mass_kg": "mass",
-        "m": "mass",
-        "springconstant": "springConstant",
-        "spring_constant": "springConstant",
-        "spring_constant_npm": "springConstant",
-        "stiffness": "springConstant",
-        "k": "springConstant",
-        "displacement": "displacement",
-        "initial_displacement": "displacement",
-        "initial_displacement_m": "displacement",
-        "extension": "displacement",
-        "compression": "displacement",
-        "x0": "displacement",
-        "x": "displacement",
-        "initialvelocity": "initialVelocity",
-        "initial_velocity": "initialVelocity",
-        "v0": "initialVelocity",
-        "u": "initialVelocity",
-        "damping": "damping",
-        "damping_coefficient": "damping",
-        "c": "damping",
-        "b": "damping",
-    },
-    "pendulum": {
-        "mass": "mass",
-        "mass_kg": "mass",
-        "m": "mass",
-        "length": "length",
-        "length_m": "length",
-        "string_length": "length",
-        "l": "length",
-        "initialangle": "initialAngle",
-        "initial_angle": "initialAngle",
-        "initial_angle_deg": "initialAngle",
-        "angle": "initialAngle",
-        "theta": "initialAngle",
-        "theta0": "initialAngle",
-        "gravity": "gravity",
-        "gravity_mps2": "gravity",
-        "g": "gravity",
-        "damping": "damping",
-        "damping_coefficient": "damping",
-    },
-    "collision": {
-        "mass1": "mass1",
-        "mass_1": "mass1",
-        "mass_1_kg": "mass1",
-        "m1": "mass1",
-        "mass2": "mass2",
-        "mass_2": "mass2",
-        "mass_2_kg": "mass2",
-        "m2": "mass2",
-        "velocity1": "velocity1",
-        "velocity_1": "velocity1",
-        "initial_velocity_1": "velocity1",
-        "initial_velocity_1_mps": "velocity1",
-        "v1": "velocity1",
-        "u1": "velocity1",
-        "velocity2": "velocity2",
-        "velocity_2": "velocity2",
-        "initial_velocity_2": "velocity2",
-        "initial_velocity_2_mps": "velocity2",
-        "v2": "velocity2",
-        "u2": "velocity2",
-        "restitution": "restitution",
-        "coefficient_of_restitution": "restitution",
-        "e": "restitution",
-    },
-    "free_fall": {
-        "height": "height",
-        "height_m": "height",
-        "initial_height": "height",
-        "h": "height",
-        "h0": "height",
-        "mass": "mass",
-        "mass_kg": "mass",
-        "m": "mass",
-        "initialvelocity": "initialVelocity",
-        "initial_velocity": "initialVelocity",
-        "v0": "initialVelocity",
-        "u": "initialVelocity",
-        "gravity": "gravity",
-        "gravity_mps2": "gravity",
-        "g": "gravity",
-    },
-    "circular_motion": {
-        "mass": "mass",
-        "mass_kg": "mass",
-        "m": "mass",
-        "radius": "radius",
-        "radius_m": "radius",
-        "r": "radius",
-        "angularvelocity": "angularVelocity",
-        "angular_velocity": "angularVelocity",
-        "omega": "angularVelocity",
-        "w": "angularVelocity",
-    },
-    "horizontal_motion": {
-        "mass": "mass",
-        "mass_kg": "mass",
-        "m": "mass",
-        "appliedforce": "appliedForce",
-        "applied_force": "appliedForce",
-        "force": "appliedForce",
-        "f": "appliedForce",
-        "frictioncoefficient": "frictionCoefficient",
-        "friction_coefficient": "frictionCoefficient",
-        "friction": "frictionCoefficient",
-        "mu": "frictionCoefficient",
-        "mu_k": "frictionCoefficient",
-        "initialvelocity": "initialVelocity",
-        "initial_velocity": "initialVelocity",
-        "v0": "initialVelocity",
-        "u": "initialVelocity",
-        "gravity": "gravity",
-        "gravity_mps2": "gravity",
-        "g": "gravity",
-    },
-    "lever": {
-        "effortforce": "effortForce",
-        "effort_force": "effortForce",
-        "f_effort": "effortForce",
-        "effort": "effortForce",
-        "effortarm": "effortArm",
-        "effort_arm": "effortArm",
-        "d_effort": "effortArm",
-        "loadforce": "loadForce",
-        "load_force": "loadForce",
-        "f_load": "loadForce",
-        "load": "loadForce",
-        "loadarm": "loadArm",
-        "load_arm": "loadArm",
-        "d_load": "loadArm",
-    },
-    "connected_blocks": {
-        "mass1": "mass1",
-        "mass_1": "mass1",
-        "m1": "mass1",
-        "mass2": "mass2",
-        "mass_2": "mass2",
-        "m2": "mass2",
-        "appliedforce": "appliedForce",
-        "applied_force": "appliedForce",
-        "force": "appliedForce",
-        "f": "appliedForce",
-        "frictioncoefficient": "frictionCoefficient",
-        "friction_coefficient": "frictionCoefficient",
-        "friction": "frictionCoefficient",
-        "mu": "frictionCoefficient",
-        "gravity": "gravity",
-        "gravity_mps2": "gravity",
-        "g": "gravity",
-    },
-    "pulley_incline": {
-        "inclinedmass": "inclinedMass",
-        "inclined_mass": "inclinedMass",
-        "mass_incline": "inclinedMass",
-        "mass1": "inclinedMass",
-        "m1": "inclinedMass",
-        "hangingmass": "hangingMass",
-        "hanging_mass": "hangingMass",
-        "mass_hanging": "hangingMass",
-        "mass2": "hangingMass",
-        "m2": "hangingMass",
-        "angle": "angle",
-        "angle_deg": "angle",
-        "incline_angle": "angle",
-        "theta": "angle",
-        "frictioncoefficient": "frictionCoefficient",
-        "friction_coefficient": "frictionCoefficient",
-        "friction": "frictionCoefficient",
-        "mu": "frictionCoefficient",
-        "gravity": "gravity",
-        "gravity_mps2": "gravity",
-        "g": "gravity",
-    },
+    experiment: {name.lower(): name for name in fields}
+    for experiment, fields in PARAMETER_SPECS.items()
 }
-
+PARAM_ALIASES["projectile"].update({"initialvelocity":"initial_speed_mps","initial_velocity":"initial_speed_mps","initial_speed":"initial_speed_mps","v0":"initial_speed_mps","u":"initial_speed_mps","angle":"angle_deg","theta":"angle_deg","initialheight":"height","launch_height":"height","g":"gravity"})
+PARAM_ALIASES["pulley"].update({"m1":"mass1","m2":"mass2","g":"gravity","distance":"travel"})
+PARAM_ALIASES["free_fall"].update({"h":"height","initialvelocity":"initial_speed_mps","initial_velocity":"initial_speed_mps","v0":"initial_speed_mps","g":"gravity"})
+PARAM_ALIASES["inclined_plane"].update({"angle":"angle_deg","theta":"angle_deg","frictioncoefficient":"friction","friction_coefficient":"friction","mu":"friction","m":"mass","g":"gravity"})
+PARAM_ALIASES["pendulum"].update({"initialangle":"angle_deg","initial_angle":"angle_deg","angle":"angle_deg","theta":"angle_deg","l":"length","m":"mass","g":"gravity"})
+PARAM_ALIASES["spring_mass"].update({"springconstant":"spring_constant","k":"spring_constant","x0":"displacement","extension":"displacement","m":"mass"})
+PARAM_ALIASES["collision"].update({"m1":"mass1","m2":"mass2","v1":"velocity1","v2":"velocity2","e":"restitution","coefficient_of_restitution":"restitution"})
+PARAM_ALIASES["circular_motion"].update({"r":"radius","m":"mass","velocity":"speed","linear_speed":"speed"})
+PARAM_ALIASES["waves"].update({"a1":"amplitude1","a2":"amplitude2","f":"frequency","lambda":"wavelength","phase":"phase_deg","phase_difference":"phase_deg","phi":"phase_deg"})
+PARAM_ALIASES["refraction"].update({"incident_index":"n1","refractive_index_1":"n1","transmitted_index":"n2","refractive_index_2":"n2","incident_angle":"angle_deg","angle":"angle_deg","theta":"angle_deg"})
+PARAM_ALIASES["dc_circuit"].update({"v":"voltage","v_source":"voltage","r1":"resistance1","r2":"resistance2","series_or_parallel":"parallel"})
 
 def _clean_key(key: str) -> str:
     return key.strip().lower().replace(" ", "_").replace("-", "_")
@@ -333,6 +103,24 @@ def _convert_unit(canonical_name: str, value: float, unit: str | None) -> tuple[
             rad_s = math.radians(value)
             return rad_s, f"Converted {value} {unit} to {rad_s:.3g} rad/s."
 
+    elif family == "frequency":
+        if u in ("hz", "hertz"):
+            return value, None
+        if u in ("khz", "kilohertz"):
+            return value * 1000.0, f"Converted {value} {unit} to {value * 1000.0:.3g} Hz."
+
+    elif family == "voltage":
+        if u in ("v", "volt", "volts"):
+            return value, None
+        if u in ("mv", "millivolt", "millivolts"):
+            return value / 1000.0, f"Converted {value} {unit} to {value / 1000.0:.3g} V."
+
+    elif family == "resistance":
+        if u in ("ω", "ohm", "ohms"):
+            return value, None
+        if u in ("kω", "kohm", "kohms"):
+            return value * 1000.0, f"Converted {value} {unit} to {value * 1000.0:.3g} Ω."
+
     return value, None
 
 
@@ -389,7 +177,7 @@ def normalize_scene(
         if conv_note:
             source_notes.append(conv_note)
 
-        if converted < min_v or converted > max_v:
+        if converted < min_v or converted > max_v or (canonical == 'parallel' and not converted.is_integer()):
             warnings.append(
                 f"Observed value {converted:.3g} for {canonical} is outside allowed range "
                 f"[{min_v}, {max_v}] and was left unset."
@@ -423,7 +211,7 @@ def normalize_scene(
             warnings.append(f"Ignored invalid numeric known value for '{raw_key}'.")
             continue
 
-        if num_val < min_v or num_val > max_v:
+        if num_val < min_v or num_val > max_v or (canonical == 'parallel' and not num_val.is_integer()):
             warnings.append(
                 f"User value {num_val} for {canonical} is outside allowed range [{min_v}, {max_v}] and was ignored."
             )

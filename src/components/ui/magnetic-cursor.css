@@ -1,0 +1,15 @@
+@media (hover:hover) and (pointer:fine) {
+  html.custom-cursor-enabled,html.custom-cursor-enabled a,html.custom-cursor-enabled button,html.custom-cursor-enabled summary,html.custom-cursor-enabled [role=button]{cursor:none!important}
+  html.custom-cursor-enabled input,html.custom-cursor-enabled textarea{cursor:text!important}
+  html.custom-cursor-enabled select{cursor:default!important}
+}
+.magnetic-cursor,.magnetic-cursor-dot{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;opacity:0;will-change:transform;transition:opacity .22s ease}
+.magnetic-cursor{border-radius:50%;background:#fff;box-shadow:0 0 26px #fff5;backdrop-filter:contrast(1.25);-webkit-backdrop-filter:contrast(1.25)}
+.magnetic-cursor-dot{width:6px;height:6px;border-radius:50%;background:#e9d4ff;box-shadow:0 0 10px #b375ff;mix-blend-mode:screen}
+.magnetic-cursor.is-visible,.magnetic-cursor-dot.is-visible{opacity:1}
+.magnetic-cursor.is-magnetic{box-shadow:0 0 30px #fff9,0 0 55px #ab62e966}
+.magnetic-cursor.is-pressed{filter:brightness(1.25)}
+.magnetic-cursor-dot.is-magnetic{opacity:.15}
+.cursor-particle{position:fixed;z-index:9998;pointer-events:none;width:5px;height:5px;border-radius:50%;background:#eacaff;box-shadow:0 0 9px #ce8dff;animation:cursor-burst .55s ease-out forwards}
+@keyframes cursor-burst{from{opacity:1;transform:translate3d(0,0,0) scale(1)}to{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(.2)}}
+@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.magnetic-cursor,.magnetic-cursor-dot,.cursor-particle{display:none!important}}

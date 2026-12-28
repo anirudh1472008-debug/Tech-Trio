@@ -29,17 +29,16 @@ function Setup({ scene, onSelect }) {
     <mesh position={[-2.25, .34, 0]} receiveShadow><boxGeometry args={[.75,.68,.75]}/><meshStandardMaterial color="#678c88" /></mesh>
     {kind === 'projectile' && <Rod start={[-2,1.1,0]} end={[-1.3,1.65,0]} color="#d3edb0" />}
   </>;
-  if (kind === 'inclined_plane' || kind === 'pulley_incline') return <>
+  if (kind === 'inclined_plane') return <>
     <mesh rotation={[0,0,-.35]} position={[0, .8, 0]} receiveShadow><boxGeometry args={[4,.15,1.6]}/><meshStandardMaterial color="#62847d" roughness={.7}/></mesh>
     <Block position={[-.45,1.1,0]} onClick={select('Inclined block')} />
-    {kind === 'pulley_incline' && <><Ball position={[2.15,1.55,0]} radius={.24} color="#94b6ae" onClick={select('Pulley')} /><Block position={[2.75,.75,0]} size={[.55,.75,.55]} color="#a6c6de" onClick={select('Hanging mass')} /></>}
   </>;
   if (kind === 'pendulum') return <>
     <Rod start={[0,2.7,0]} end={[1,1.1,0]} radius={.025} />
     <Ball position={[1,1.1,0]} radius={.4} onClick={select('Pendulum mass')} />
     <Ball position={[0,2.7,0]} radius={.1} color="#98bcb2" />
   </>;
-  if (kind === 'spring') return <>
+  if (kind === 'spring_mass') return <>
     <Block position={[-2,.62,0]} size={[.3,1.2,1.2]} color="#6f9290" onClick={select('Fixed wall')} />
     <Rod start={[-1.85,.75,0]} end={[.3,.75,0]} radius={.07} color="#9ccbb1" />
     <Block position={[.65,.5,0]} onClick={select('Spring mass')} />
@@ -48,20 +47,28 @@ function Setup({ scene, onSelect }) {
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,.04,0]}><torusGeometry args={[1.7,.025,8,80]}/><meshStandardMaterial color="#739f91"/></mesh>
     <Rod start={[0,.7,0]} end={[1.6,.7,0]} radius={.025} /><Ball position={[1.6,.7,0]} onClick={select('Orbiting mass')}/>
   </>;
-  if (kind === 'lever') return <>
-    <mesh position={[0,.55,0]}><coneGeometry args={[.45,1,4]}/><meshStandardMaterial color="#799791"/></mesh>
-    <mesh position={[0,1.1,0]}><boxGeometry args={[4,.12,.7]}/><meshStandardMaterial color="#c4dfb5"/></mesh>
-    <Block position={[-1.55,1.52,0]} size={[.55,.7,.55]} color="#a6c6de" onClick={select('Effort')} />
-    <Block position={[1.55,1.52,0]} size={[.55,.7,.55]} onClick={select('Load')} />
+  if (kind === 'waves') return <>
+    {Array.from({length:20},(_,i)=>{const x=-2+i*.2;return <Rod key={`a${i}`} start={[x,1.25+Math.sin(i*.5)*.32,0]} end={[x+.2,1.25+Math.sin((i+1)*.5)*.32,0]} radius={.025} color="#c8ee95"/>})}
+    {Array.from({length:20},(_,i)=>{const x=-2+i*.2;return <Rod key={`b${i}`} start={[x,.6+Math.sin(i*.5+1)*.26,.25]} end={[x+.2,.6+Math.sin((i+1)*.5+1)*.26,.25]} radius={.025} color="#a6c6de"/>})}
+  </>;
+  if (kind === 'refraction') return <>
+    <mesh position={[0,1.1,0]}><boxGeometry args={[4,.04,2]}/><meshStandardMaterial color="#6ea0a1" transparent opacity={.6}/></mesh>
+    <Rod start={[-1.6,2.5,0]} end={[0,1.1,0]} radius={.035} color="#c8ee95"/>
+    <Rod start={[0,1.1,0]} end={[.8,.25,0]} radius={.035} color="#a6c6de"/>
+  </>;
+  if (kind === 'dc_circuit') return <>
+    <Rod start={[-1.8,.5,0]} end={[-1.8,1.8,0]}/><Rod start={[-1.8,1.8,0]} end={[1.8,1.8,0]}/><Rod start={[1.8,1.8,0]} end={[1.8,.5,0]}/><Rod start={[1.8,.5,0]} end={[-1.8,.5,0]}/>
+    <Block position={[-1.8,1.1,0]} size={[.4,.8,.5]} color="#a6c6de" onClick={select('DC source')}/>
+    <Block position={[-.6,1.8,0]} size={[.6,.4,.5]} onClick={select('Resistor 1')}/>
+    <Block position={[.7,1.8,0]} size={[.6,.4,.5]} onClick={select('Resistor 2')}/>
   </>;
   if (kind === 'pulley') return <>
     <Ball position={[0,2.5,0]} radius={.34} color="#94b6ae" onClick={select('Pulley')} />
     <Rod start={[-.34,2.5,0]} end={[-.34,1.25,0]} /><Rod start={[.34,2.5,0]} end={[.34,1.55,0]} />
     <Block position={[-.34,.9,0]} size={[.65,.7,.65]} onClick={select('Mass 1')} /><Block position={[.34,1.25,0]} size={[.55,.6,.55]} color="#a6c6de" onClick={select('Mass 2')} />
   </>;
-  return <><Block position={[-.9,.42,0]} onClick={select(kind === 'collision'?'Body 1':'Block 1')} />
-    <Block position={[.9,.42,0]} color="#a6c6de" onClick={select(kind === 'collision'?'Body 2':'Block 2')} />
-    {kind === 'connected_blocks' && <Rod start={[-.4,.48,0]} end={[.4,.48,0]} />}
+  return <><Block position={[-.9,.42,0]} onClick={select('Body 1')} />
+    <Block position={[.9,.42,0]} color="#a6c6de" onClick={select('Body 2')} />
   </>;
 }
 export default function ScenePreview({ scene }) {
@@ -73,5 +80,5 @@ export default function ScenePreview({ scene }) {
       <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.035,0]} receiveShadow><planeGeometry args={[200,200]}/><shadowMaterial transparent opacity={.15}/></mesh>
       <Setup scene={scene} onSelect={setSelected}/><ContactShadows position={[0,.005,0]} opacity={.35} blur={2.3} scale={9} far={5} />
       <OrbitControls makeDefault enableDamping minDistance={3} maxDistance={11} maxPolarAngle={Math.PI/2.02}/>
-    </Canvas></div><div className="viewer-bottom"><span>{selected ? `${selected} selected` : 'Select an object to inspect the setup'}</span><span>Motion supplied by Part 3 after integration</span></div></div>;
+    </Canvas></div><div className="viewer-bottom"><span>{selected ? `${selected} selected` : 'Select an object to inspect the setup'}</span><span>Start simulation to explore motion</span></div></div>;
 }

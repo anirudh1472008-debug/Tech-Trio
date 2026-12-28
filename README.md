@@ -1,37 +1,48 @@
-# InkAlive frontend
+# InkAlive
 
-A scroll-based React/Vite frontend. Upload a sketch, review the proposed experiment and values, then inspect a Three.js setup preview. React Three Fiber and Drei provide the interactive 3D scene. The physics solver and motion remain with Part 3.
+A sketch-to-simulation lab with a React frontend, Gemini interpretation backend, and local physics engine. The same **11 experiments** are available in the Confirm dropdown, Gemini interpretation, sample scenes, and simulation page:
+
+- Pulley, projectile, free fall, inclined plane, pendulum, spring–mass, collision, circular motion
+- Waves, refraction, DC circuit
+
+The shared model IDs and parameter ranges live in `physics-engine/contracts/experiments.json`.
 
 ## Run
 
-From this folder:
+In one terminal, start the backend:
 
 ```bash
-npm install
+cd ~/Tech-Trio/backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Create `backend/.env` containing `GEMINI_API_KEY=your_key_here`, then:
+
+```bash
+chmod 600 .env
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+In a second terminal:
+
+```bash
+cd ~/Tech-Trio
+npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite, usually <http://localhost:5173>. Use `npm run build` to check the production bundle. The old `python3 -m http.server` command does not build this React app.
+Open the URL Vite prints, usually <http://localhost:5173>. Vite proxies `/api` to the backend on port 8000. **Enter values manually** and **Try a sample scene** work without the API key. Confirming the setup opens `physics-engine/index.html` with the selected scene loaded.
 
-## Test
+## Check
 
-1. Upload a PNG, JPG, WEBP, or GIF. The preview shows the image and filename.
-2. Click **Interpret sketch**. The frontend sends multipart `POST /api/interpret` with the `image` file. If the backend is unavailable, the page explains that clearly.
-3. Use **Try a sample scene** or Advanced JSON to test without Gemini. Scroll to Confirm setup. The experiment selector is here so the user can correct Gemini's choice.
-4. Edit a value and click **Confirm setup**. Scroll to Explore. Drag to orbit the 3D view, scroll to zoom, and click an object.
-5. Copy the confirmed JSON to test the Part 3 handoff. Try invalid JSON or zero mass to check validation.
-
-## Integration contracts
-
-`POST /api/interpret` should return `{ "ok": true, "scene": { "experiment": "projectile", "parameters": { ... }, "uncertainties": [] }, "warnings": [] }`. The frontend accepts the supplied camelCase parameter names and common snake_case aliases from the project brief. Missing numeric values use editable defaults and are labeled **Default · confirm value**. Gemini values are labeled **Read from sketch**.
-
-On confirmation, the frontend dispatches:
-
-```js
-window.addEventListener('inkalive:scene-confirmed', event => {
-  const scene = event.detail.scene;
-  // Pass scene to Part 3.
-});
+```bash
+node --test tests/engineBridge.test.js
+npm test --prefix physics-engine
+npm run build
 ```
 
-`src/ScenePreview.jsx` renders static setup geometry. Part 3 can supply positions over time or replace the viewer within the Explore section. The preview does not calculate physics.
+From `backend` with the virtual environment active, run `pytest -q`. The tests mock Gemini and do not need an API key.
+
+Unclear sketch values stay unset in the backend response. The Confirm screen fills editable engine defaults and marks which values were read from the sketch. Gemini identifies a supported setup; the physics engine computes the results locally.

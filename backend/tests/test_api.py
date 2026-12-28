@@ -40,7 +40,7 @@ def test_experiments() -> None:
     res = client.get("/api/experiments")
     assert res.status_code == 200
     assert res.json() == {"experiments": list(SUPPORTED_EXPERIMENTS)}
-    assert len(SUPPORTED_EXPERIMENTS) == 12
+    assert len(SUPPORTED_EXPERIMENTS) == 11
 
 
 def test_all_sample_scenes_valid() -> None:
@@ -97,7 +97,7 @@ def test_invalid_known_values_json() -> None:
 
 def test_normalizer_converts_units_and_prefers_user_values() -> None:
     extraction = GeminiExtractionResponse(
-        experiment="spring",
+        experiment="spring_mass",
         supported=True,
         observed_parameters=[
             ObservedParameter(name="m", value=500, unit="g", confidence="high"),
@@ -106,38 +106,38 @@ def test_normalizer_converts_units_and_prefers_user_values() -> None:
         ],
     )
     scene = normalize_scene(
-        experiment="spring",
+        experiment="spring_mass",
         extraction=extraction,
         known_values={"mass": 2},
     )
-    assert scene.experiment == "spring"
+    assert scene.experiment == "spring_mass"
     assert scene.parameters["mass"] == 2.0  # User value overrides observed 0.5 kg
-    assert scene.parameters["springConstant"] == 100.0  # 1.0 N/cm -> 100 N/m
+    assert scene.parameters["spring_constant"] == 100.0  # 1.0 N/cm -> 100 N/m
     assert scene.parameters["displacement"] == 0.2  # 20 cm -> 0.2 m
-    assert scene.parameters["initialVelocity"] == 0.0
-    assert scene.parameters["damping"] == 0.0
     assert any("supplied by the user" in n for n in scene.source_notes)
     assert any("low confidence" in u for u in scene.uncertainties)
 
 
-def test_normalizer_circular_motion_rpm_conversion() -> None:
-    extraction = GeminiExtractionResponse(
-        experiment="circular_motion",
-        supported=True,
-        observed_parameters=[
-            ObservedParameter(name="mass", value=2, unit="kg", confidence="high"),
-            ObservedParameter(name="radius", value=300, unit="cm", confidence="high"),
-            ObservedParameter(name="omega", value=60, unit="rpm", confidence="high"),
-        ],
-    )
-    scene = normalize_scene(
-        experiment="circular_motion",
-        extraction=extraction,
+def test_normalizer_waves_and_refraction_values() -> None:
+    waves = normalize_scene(
+        experiment="waves",
+        extraction=GeminiExtractionResponse(
+            experiment="waves", supported=True,
+            observed_parameters=[ObservedParameter(name="frequency", value=1, unit="Hz", confidence="high")],
+        ),
         known_values={},
     )
-    assert scene.parameters["mass"] == 2.0
-    assert scene.parameters["radius"] == 3.0
-    assert round(scene.parameters["angularVelocity"], 2) == 6.28
+    assert waves.parameters["frequency"] == 1.0
+    assert waves.parameters["amplitude1"] is None
+    optics = normalize_scene(
+        experiment="refraction",
+        extraction=GeminiExtractionResponse(
+            experiment="refraction", supported=True,
+            observed_parameters=[ObservedParameter(name="incident_angle", value=0.5, unit="rad", confidence="high")],
+        ),
+        known_values={},
+    )
+    assert round(optics.parameters["angle_deg"], 2) == 28.65
 
 
 def test_cache_key_determinism() -> None:
@@ -166,7 +166,7 @@ def test_interpret_endpoint_with_mocked_gemini_and_cache() -> None:
             files={"image": ("proj.png", png, "image/png")},
             data={
                 "experiment_hint": "projectile",
-                "known_values": json.dumps({"initialVelocity": 20}),
+                "known_values": json.dumps({"initial_speed_mps": 20}),
             },
         )
         res2 = client.post(
@@ -174,7 +174,7 @@ def test_interpret_endpoint_with_mocked_gemini_and_cache() -> None:
             files={"image": ("proj.png", png, "image/png")},
             data={
                 "experiment_hint": "projectile",
-                "known_values": json.dumps({"initialVelocity": 20}),
+                "known_values": json.dumps({"initial_speed_mps": 20}),
             },
         )
 
@@ -184,8 +184,8 @@ def test_interpret_endpoint_with_mocked_gemini_and_cache() -> None:
     body = res1.json()
     assert body["experiment"] == "projectile"
     assert body["parameters"] == {
-        "initialVelocity": 20.0,
-        "angle": 45.0,
-        "initialHeight": 0.0,
+        "initial_speed_mps": 20.0,
+        "angle_deg": 45.0,
+        "height": None,
         "gravity": 9.81,
     }

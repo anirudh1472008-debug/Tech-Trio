@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "experiment": "spring_mass",
+  "parameters": {
+    "mass": 2,
+    "spring_constant": 20,
+    "displacement": 0.8
+  }
+}
